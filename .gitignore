@@ -2,3 +2,29 @@
 .Rhistory
 .RData
 .Ruserdata
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# R
+.Renviron
+.Rprofile
+*.Rout
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated analysis artefacts
+tips_clean.csv
+tip_drivers_barchart.png
+feature_importance.png
+model_results.txt
+results.txt
