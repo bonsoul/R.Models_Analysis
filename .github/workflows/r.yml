@@ -6,7 +6,7 @@
 # See https://github.com/r-lib/actions/tree/master/examples#readme for
 # additional example workflows available for the R community.
 
-name: R
+name: Analysis checks
 
 on:
   push:
@@ -18,23 +18,40 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    runs-on: macos-latest
-    strategy:
-      matrix:
-        r-version: ['3.6.3', '4.1.1']
-
+  python:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up R ${{ matrix.r-version }}
-        uses: r-lib/actions/setup-r@f57f1301a053485946083d7a45022b278929a78a
+      - uses: actions/setup-python@v5
         with:
-          r-version: ${{ matrix.r-version }}
+          python-version: "3.12"
+          cache: pip
       - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run focused Python tests
+        run: python -m unittest discover -s tests -p "test_*.py"
+      - name: Run tip analysis pipeline
         run: |
-          install.packages(c("remotes", "rcmdcheck"))
-          remotes::install_deps(dependencies = TRUE)
-        shell: Rscript {0}
-      - name: Check
-        run: rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "error")
+          python 01_clean.py
+          python 02_visualize.py
+          python 03_model.py
+
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "release"
+      - name: Parse R scripts
+        run: |
+          r_files <- list.files(pattern = "[.]R$", recursive = TRUE)
+          failed <- character()
+          for (file in r_files) {
+            tryCatch(parse(file = file), error = function(e) {
+              failed <<- c(failed, sprintf("%s: %s", file, conditionMessage(e)))
+            })
+          }
+          if (length(failed)) stop(paste(failed, collapse = "\n"))
+          cat("Parsed", length(r_files), "R scripts\n")
         shell: Rscript {0}

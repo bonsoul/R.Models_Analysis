@@ -1,32 +1,47 @@
 """
-01_clean.py
 Load and clean the tips dataset.
 """
+from pathlib import Path
+
 import pandas as pd
 
-df = pd.read_csv("tips.csv")
 
-print("Shape:", df.shape)
-print("\nDtypes:\n", df.dtypes)
-print("\nMissing values:\n", df.isna().sum())
-print("\nDuplicate rows:", df.duplicated().sum())
-print("\nSummary stats:\n", df.describe(include="all"))
+ROOT = Path(__file__).resolve().parent
+INPUT_PATH = ROOT / "tips.csv"
+OUTPUT_PATH = ROOT / "tips_clean.csv"
 
-# --- Cleaning steps ---
-# 1. Drop exact duplicate rows (none expected, but safe practice)
-df = df.drop_duplicates()
 
-# 2. Standardise categorical text (strip whitespace, consistent case)
-cat_cols = ["sex", "smoker", "day", "time"]
-for c in cat_cols:
-    df[c] = df[c].astype(str).str.strip()
+def clean_tips(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a cleaned copy of the tips data."""
+    cleaned = df.drop_duplicates().copy()
 
-# 3. Sanity-check ranges — no negative bills/tips, size >= 1
-df = df[(df["total_bill"] > 0) & (df["tip"] >= 0) & (df["size"] >= 1)]
+    cat_cols = ["sex", "smoker", "day", "time"]
+    for column in cat_cols:
+        cleaned[column] = cleaned[column].astype("string").str.strip()
 
-# 4. Feature engineering: tip percentage (useful for the "influence" story)
-df["tip_pct"] = df["tip"] / df["total_bill"] * 100
+    cleaned = cleaned[
+        (cleaned["total_bill"] > 0)
+        & (cleaned["tip"] >= 0)
+        & (cleaned["size"] >= 1)
+    ].copy()
+    cleaned["tip_pct"] = cleaned["tip"] / cleaned["total_bill"] * 100
+    return cleaned
 
-df.to_csv("tips_clean.csv", index=False)
-print("\nCleaned data saved -> tips_clean.csv")
-print("Final shape:", df.shape)
+
+def main() -> None:
+    df = pd.read_csv(INPUT_PATH)
+
+    print("Shape:", df.shape)
+    print("\nDtypes:\n", df.dtypes)
+    print("\nMissing values:\n", df.isna().sum())
+    print("\nDuplicate rows:", df.duplicated().sum())
+    print("\nSummary stats:\n", df.describe(include="all"))
+
+    cleaned = clean_tips(df)
+    cleaned.to_csv(OUTPUT_PATH, index=False)
+    print("\nCleaned data saved ->", OUTPUT_PATH)
+    print("Final shape:", cleaned.shape)
+
+
+if __name__ == "__main__":
+    main()
