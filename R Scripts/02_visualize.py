@@ -11,8 +11,8 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LinearRegression
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-df = pd.read_csv(ROOT / "tips_clean.csv")
+ROOT = Path(__file__).resolve().parents[1]
+df = pd.read_csv(ROOT / "tables" / "tips_clean.csv")
 
 # One-hot encode categoricals (drop_first avoids dummy trap)
 X = pd.get_dummies(
@@ -47,7 +47,7 @@ for i, v in enumerate(coef_df["std_coef"]):
             va="center", ha="left" if v >= 0 else "right", fontsize=9)
 
 plt.tight_layout()
-output_path = ROOT / "tip_drivers_barchart.png"
+output_path = ROOT / "Images" / "tip_drivers_barchart.png"
 plt.savefig(output_path, dpi=150)
 print("Saved chart ->", output_path)
 print("\nStandardized coefficients (sorted by magnitude):")

@@ -6,9 +6,9 @@ from pathlib import Path
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parent
-INPUT_PATH = ROOT / "tips.csv"
-OUTPUT_PATH = ROOT / "tips_clean.csv"
+ROOT = Path(__file__).resolve().parents[1]
+INPUT_PATH = ROOT / "tables" / "tips.csv"
+OUTPUT_PATH = ROOT / "tables" / "tips_clean.csv"
 
 
 def clean_tips(df: pd.DataFrame) -> pd.DataFrame:

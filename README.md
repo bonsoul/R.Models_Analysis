@@ -29,21 +29,23 @@ and antimicrobial resistance (AMR) surveillance.
 
 | Path | Description |
 |---|---|
-| `*.R` | Standalone R analyses and examples |
-| `*.Rmd` | R Markdown reports and notebooks |
+| `R Scripts/` | R scripts, R Markdown reports, and Python scripts |
+| `DOCX/` | Word documents |
+| `Images/` | Charts and other image outputs |
+| `tables/` | CSV datasets and exported tables |
 | `AMR Visuals/` | AMR charts and surveillance visualisation scripts |
 | `Chorela_Modelling/` | Cholera cleaning and modelling example |
 | `Datasets/` | Survey datasets and supporting input files |
 | `Hepatitis B Report/` | Hepatitis B report documents and datasets |
-| `Shapefiles/`, `Africa Shape/` | Spatial boundary files |
+| `shapefiles/`, `Africa Shape/` | Spatial boundary files |
 | `amr_outputs/`, `01amr_outputs/`, `amr_outputs1/`, `amr_outputs2/` | AMR analysis outputs |
-| `tables/`, `outputs/` | Exported tables and report figures |
+| `outputs/` | Exported report figures and other analysis outputs |
 | `tests/` | Focused automated tests for the Python pipeline |
 
 ## Python environment
 
 The Python components cover the tips dataset cleaning, visualisation, and
-linear-regression example.
+linear-regression example. Run commands from the repository root.
 
 ### Create the environment
 
@@ -59,16 +61,16 @@ python -m pip install -r requirements.txt
 ### Run the example pipeline
 
 ```powershell
-python 01_clean.py
-python 02_visualize.py
-python 03_model.py
+python "R Scripts/01_clean.py"
+python "R Scripts/02_visualize.py"
+python "R Scripts/03_model.py"
 ```
 
-The pipeline reads `tips.csv` and creates:
+The pipeline reads `tables/tips.csv` and creates:
 
-- `tips_clean.csv` — cleaned records and the `tip_pct` field
-- `tip_drivers_barchart.png` — standardised regression coefficients
-- `model_results.txt` — test-set metrics and baseline comparison
+- `tables/tips_clean.csv` — cleaned records and the `tip_pct` field
+- `Images/tip_drivers_barchart.png` — standardised regression coefficients
+- `outputs/model_results.txt` — test-set metrics and baseline comparison
 
 These generated files are ignored by Git.
 
@@ -87,7 +89,7 @@ install.packages(c("tidyverse", "rmarkdown"))
 Render an R Markdown report with:
 
 ```r
-rmarkdown::render("NotebookName.Rmd")
+rmarkdown::render(file.path("R Scripts", "NotebookName.Rmd"))
 ```
 
 Paths and package requirements vary between scripts. Check the top of a script
@@ -113,9 +115,9 @@ python -m unittest discover -s tests -p "test_*.py"
 Run the complete tip-analysis example:
 
 ```powershell
-python 01_clean.py
-python 02_visualize.py
-python 03_model.py
+python "R Scripts/01_clean.py"
+python "R Scripts/02_visualize.py"
+python "R Scripts/03_model.py"
 ```
 
 GitHub Actions also validates the Python pipeline and parses R scripts for

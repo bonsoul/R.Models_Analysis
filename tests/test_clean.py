@@ -6,7 +6,7 @@ import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULE_PATH = ROOT / "01_clean.py"
+MODULE_PATH = ROOT / "R Scripts" / "01_clean.py"
 SPEC = importlib.util.spec_from_file_location("clean_tips", MODULE_PATH)
 clean_module = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(clean_module)

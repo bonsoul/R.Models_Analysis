@@ -9,8 +9,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-df = pd.read_csv(ROOT / "tips_clean.csv")
+ROOT = Path(__file__).resolve().parents[1]
+df = pd.read_csv(ROOT / "tables" / "tips_clean.csv")
 
 X = pd.get_dummies(
     df[["total_bill", "size", "sex", "smoker", "day", "time"]],
@@ -46,6 +46,6 @@ print(f"\nBaseline (predict mean) RMSE: {baseline_rmse:.3f}")
 print(f"Model improves RMSE by {100*(1 - rmse/baseline_rmse):.1f}% over baseline")
 
 # Save results for Notes.md reference
-with open(ROOT / "model_results.txt", "w") as f:
+with open(ROOT / "outputs" / "model_results.txt", "w") as f:
     f.write(f"RMSE: {rmse:.3f}\nMAE: {mae:.3f}\nR2: {r2:.3f}\n")
     f.write(f"Baseline RMSE: {baseline_rmse:.3f}\n")
